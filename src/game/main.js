@@ -23,7 +23,7 @@ const config = {
             fps: 200,
             fixedStep: false,
             gravity: { y: 0 }, // top-down game can set 0
-            // debug: true // should be False
+            debug: true // should be False
         }
     },
     render: {

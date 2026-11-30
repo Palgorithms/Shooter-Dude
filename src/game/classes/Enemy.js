@@ -15,6 +15,8 @@ export default class Enemy extends GameObjects.Arc {
         this.speed = scene.player.maxSpeed/5;
         this.maxHealth = 50;
         this.health = 50;
+        this.attackDamage = 100;
+        this.points = 5;
 
         
     }
@@ -36,7 +38,7 @@ export default class Enemy extends GameObjects.Arc {
         this.body.setCircle(radius);
     }
 
-    damage(damage){
+    damage(damage, player){
         // this.radius -= 10;
         this.health -= damage;
         this.setRadius(this.health);
@@ -48,6 +50,7 @@ export default class Enemy extends GameObjects.Arc {
             this.body.enable = false; // Turn off physics
             this.setActive(false);    // Mark as dead for .get() to recycle
             this.setVisible(false);   // Hide it from the screen
+            player.updateScore(this.points)
         }
     }
 

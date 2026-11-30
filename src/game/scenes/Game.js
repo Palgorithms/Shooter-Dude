@@ -210,7 +210,7 @@
 
 
 
-import { Scene, Input } from 'phaser';
+import { Scene } from 'phaser';
 
 import Player from '../classes/Player';
 import Bullet from '../classes/Bullet';
@@ -241,7 +241,7 @@ export class Game extends Scene {
 
         // Camera
         this.cam = this.cameras.main;
-        this.cam.setZoom(1.2);
+        this.cam.setZoom(1);
         this.cam.setBackgroundColor(0x00ff00);
 
         // Mouse
@@ -276,15 +276,6 @@ export class Game extends Scene {
             maxSize : 30,
             runChildUpdate: true // This automatically calls enemy.update() every frame!
         });
-        // this.enemys.push(
-        //     new Enemy(
-        //         this,
-        //         this.game.config.width,
-        //         this.game.config.height/2,
-        //         50,
-        //         0xff0000
-        //     )
-        // )
 
         //  Enemys Spawner
         this.enemySpawner = this.time.addEvent({
@@ -297,8 +288,8 @@ export class Game extends Scene {
         // Camera follow
         this.cam.startFollow(this.player, true, 0.2, 0.2);
 
-        // Shooting
-        this.input.on('pointerdown', () => this.shoot());
+        // Cursor (shooting)
+        this.input.on('pointerdown', () => this.player.shoot());
     }
 
     update() {        
@@ -312,42 +303,6 @@ export class Game extends Scene {
         this.bg.tilePositionY = this.cam.scrollY;
 
         this.handleOverlaps()
-    }
-
-    shoot() {
-        // this.bullets.push(
-        //     new Bullet(
-        //         this,
-        //         g.x + Math.cos(angle) * tip,
-        //         g.y + Math.sin(angle) * tip,
-        //         'bullet',
-        //         angle,
-        //         this.player.maxSpeed * 3,
-        //         // this.player.maxSpeed * 1,
-        //         g.damage,
-        //         this.player.scaleX*1.5,
-        //         // this.player.scaleX*5,
-        //     )
-        // )
-        const g = this.player.gun;
-        const angle = g.rotation;
-        const tip = 10 * g.scaleX;
-        let b = this.bullets.get(
-            g.x + Math.cos(angle) * tip,
-            g.y + Math.sin(angle) * tip,
-            'bullet',
-        );
-        if(b)
-            b.fire(
-                angle,
-                this.player.maxSpeed * 1.7,
-                // this.player.maxSpeed * 1.7,
-                g.damage,
-                this.player.scaleX * 1,
-                // this.player.scaleX * .8,
-            )
-
-        // console.log(this.bullets)
     }
 
     spawnEnemy(rad=50,color=0xff0000){
@@ -379,8 +334,14 @@ export class Game extends Scene {
 
     handleOverlaps(){
         this.physics.overlap(this.enemys,this.bullets,(e,b)=>{
-            e.damage(b.damage);
+            e.damage(b.damage,this.player);
             b.disableBody(true,true)
+            // this.player.updateScore(e.points)
+        })
+
+        this.physics.overlap(this.player,this.enemys, (p,e)=>{
+            if(p.invincible) return;
+            p.damage(e.attackDamage)
         })
     }
 }
