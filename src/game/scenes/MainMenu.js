@@ -14,13 +14,22 @@ export default class MainMenu extends Scene
 
     create ()
     {
-        this.add.image(this.game.config.width/2, this.game.config.height/2, 'background');
 
-        this.add.image(this.game.config.width/2, this.game.config.height/2, 'logo');
+        //  Scale   (Window Mode)
+        // const container = document.getElementById('game-container');
+        // container.classList.toggle('stretch-mode');
+        // this.scale.refresh();
 
-        let txt = this.add.text(512, 460, 'Start Game', {
-            fontFamily: 'Arial Black', fontSize: 38, color: '#ffffff',
-            stroke: '#000000', strokeThickness: 8,
+        this.add.image(this.game.config.width/2, this.game.config.height/2, 'background').setScale(2);
+
+        this.add.image(this.game.config.width/2, 150, 'logo').setOrigin(.5,0).setScale(2);
+
+        let txt = this.add.text(this.game.config.width/2, this.game.config.height/2, 'Start Game', {
+            fontFamily: 'Arial Black',
+            fontSize: 60,
+            color: '#ffffff',
+            stroke: '#000000',
+            strokeThickness: 10,
             align: 'center'
         }).setOrigin(0.5);
 

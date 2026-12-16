@@ -30,12 +30,12 @@ canvas {
     max-height: calc(100vw * 3/4); */
     /* margin: auto; */
 }
-/* 
+
 #game-container {
-    width: 100vw;
+    /* width: 100vw;
     height: 100vh;
-    overflow: hidden;
-} */
+    overflow: hidden; */
+}
 
 #game-container.stretch-mode canvas {
     width: 100% !important;

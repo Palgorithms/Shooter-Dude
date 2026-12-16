@@ -7,20 +7,21 @@ export default class Player extends Physics.Arcade.Sprite {
         scene.add.existing(this).setScale(1);
         scene.physics.add.existing(this);
 
-        this.setScale(1.5)
+        this.setScale(2)
 
         //  Movement
         this.accel = 3000;
-        this.maxSpeed = 250;
+        this.maxSpeed = 300;
         this.setDrag(1200, 1200);
         this.facingR = true;
 
         //  Health
         this.maxHealth = 1000;
         this.health = this.maxHealth;
-        this.invincibleTime = 1500;
+        this.invincibleTime = 500;
         this.invincible = false;
         this.score = 0;
+        this.isDead = false;
 
         //  Keys
         this.keys = scene.input.keyboard.addKeys({
@@ -37,19 +38,21 @@ export default class Player extends Physics.Arcade.Sprite {
         this.gun = scene.add.image(x, y, 'gun')
             .setScale(this.scaleX)
             .setOrigin(0.3, 0.5);
+        this.gun.setDepth(1000)
         this.gun.offset = offset;
-        this.gun.damage = 10;
+        this.gun.damage = 20;
+        this.gun.bulletSpeed = this.maxSpeed * 2.5; //   1.7
+        this.gun.bulletScale = this.scaleX * .7;    //  1
         //  Bullet Handling
         this.gun.rounds = 6;
         this.gun.bullets = 6;
         this.gun.cooldown = 50;
-        this.gun.reloadTime = 1000;
+        this.gun.reloadTime = 700;
         this.gun.cooling = false;
         this.reloading = false;
         
         //  Animation
         if (!scene.anims.exists('walk')) {
-            console.log(map(this.scaleX,1,10,15,7.5))
             scene.anims.create({
                 key: 'walk',
                 frames: scene.anims.generateFrameNumbers('player-walk', { start: 0, end: 5 }),
@@ -58,11 +61,13 @@ export default class Player extends Physics.Arcade.Sprite {
             });
         }
         this.play('walk');
+        this.setDepth(999)
+
         //  Pulse
         this.alphaPulser = this.scene.tweens.add({
             targets: [this,this.gun],
-            alpha: 0,         // Fade down to 20% opacity
-            duration: this.invincibleTime/6,      // 100ms per fade
+            alpha: .2,         // Fade down to 20% opacity
+            duration: this.invincibleTime/3,      // 100ms per fade
             yoyo: true,         // Fade back up to 100%
             repeat: -1,          // Loop infinitely while invincible
             paused: true,
@@ -70,6 +75,7 @@ export default class Player extends Physics.Arcade.Sprite {
     }
 
     update(mouseWorldX, mouseWorldY) {
+        if(this.isDead) return;
         this.handleMovement();
         this.handleGun(mouseWorldX, mouseWorldY);
     }
@@ -131,6 +137,8 @@ export default class Player extends Physics.Arcade.Sprite {
     }
 
     shoot() {
+        if(this.isDead) return;
+
         const g = this.gun;
 
         if(g.cooling) return;
@@ -154,11 +162,9 @@ export default class Player extends Physics.Arcade.Sprite {
             }
             b.fire(
                 angle,
-                this.maxSpeed * 1.7,
-                // this.player.maxSpeed * 1.7,
+                this.gun.bulletSpeed,
                 g.damage,
-                this.scaleX * .7,
-                // this.player.scaleX * 1,
+                this.gun.bulletScale,
             )
             g.bullets -= 1;
             g.cooling = true;
@@ -204,8 +210,8 @@ export default class Player extends Physics.Arcade.Sprite {
         
         this.invincible = true;
         //  Shake Camera
-        this.scene.cam.shake(200, .01);     
-        this.scene.cam.flash(100, 255, 0, 0);
+        this.scene.cam.shake(100, .015);     
+        this.scene.cam.flash(70, 255, 0, 0);
 
         if(this.health > 0){
 
@@ -220,8 +226,16 @@ export default class Player extends Physics.Arcade.Sprite {
             });
         }
         else{
-            //  Dead
+            this.die()
         }
+    }
+
+    die(){
+        this.setAcceleration(0)
+        this.anims.stop()
+        this.setTexture("dead-player")
+        this.gun.setVisible(false)
+        this.isDead = true;
     }
 
     updateScore(earnedPoints){

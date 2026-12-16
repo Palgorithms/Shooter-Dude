@@ -30,11 +30,13 @@ const config = {
         roundPixels: true
     },
     scale: {
-        mode: Scale.FIT,    //  Fit
+        mode: Scale.FIT,    //  FIT
         autoCenter: Scale.CENTER_BOTH,
         // parent: 'game-container',
         // width: 1024,  // Your base resolution
         // height: 768
+        width: 1920,
+        height: 1080
     },
     input: {
         windowEvents: true // This tells Phaser to listen to mouse events on the whole window

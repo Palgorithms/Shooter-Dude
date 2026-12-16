@@ -215,6 +215,7 @@ import { Scene } from 'phaser';
 import Player from '../classes/Player';
 import Bullet from '../classes/Bullet';
 import Enemy from '../classes/Enemy';
+import { randFloat } from '../utils';
 
 export class Game extends Scene {
     constructor() {
@@ -226,18 +227,25 @@ export class Game extends Scene {
         this.load.image('grid', 'assets/tileLines.png');
         this.load.image('gun', 'assets/player/gun.png');
         this.load.image('bullet', 'assets/player/bullet.png');
+        this.load.image('speedy-enemy', 'assets/enemies/speedy.png');
         this.load.spritesheet('player-walk', 'assets/player/walk.png', {
             frameWidth: 28,
             frameHeight: 45
         });
+        this.load.image("dead-player", "assets/player/dead.png")
+    }
+
+    toggleWindowMode(){
+        this.container.classList.toggle('stretch-mode');
+        this.scale.refresh();
     }
 
     create() {
+        //  Window Mode
+        this.container = document.getElementById('game-container');
+        
         // HUD Scene
         this.scene.launch('HudScene');
-        const container = document.getElementById('game-container');
-        // const isStretched = container.classList.toggle('stretch-mode');
-        this.scale.refresh();
 
         // Camera
         this.cam = this.cameras.main;
@@ -279,11 +287,15 @@ export class Game extends Scene {
 
         //  Enemys Spawner
         this.enemySpawner = this.time.addEvent({
-            delay : 2000,  //  2000
+            delay : 3000,  //  2000
             callback : this.spawnEnemy,
             callbackScope : this,
             loop : true
         })
+        this.spawnEnemy()
+        this.spawnEnemy()
+        this.spawnEnemy()
+
 
         // Camera follow
         this.cam.startFollow(this.player, true, 0.2, 0.2);
@@ -305,7 +317,7 @@ export class Game extends Scene {
         this.handleOverlaps()
     }
 
-    spawnEnemy(rad=50,color=0xff0000){
+    spawnEnemy(rad=this.player.scaleX*50,color=0xff0000){
         // if(this.enemys.length<30){
         //     let ang = Math.random()*Math.PI*2; 
         //     let dis = Math.hypot(this.game.config.width/2+rad/2,this.game.config.height/2+rad/2);
@@ -320,15 +332,35 @@ export class Game extends Scene {
         //     )
         // }
 
+
+        // let speed = this.player.maxSpeed/5;
+        // let ang = Math.random()*Math.PI*2; 
+        // let dis = Math.hypot(this.game.config.width/2+rad/2,this.game.config.height/2+rad/2);
+        // let e = this.enemys.get(
+        //     dis * Math.cos(ang) + this.player.x,
+        //     dis * Math.sin(ang) + this.player.y,
+        // );
+
+        let ex,ey;
+        let halfW = this.game.config.width/2+rad;
+        let halfH = this.game.config.height/2+rad;
+        let camX = this.cam.scrollX + this.game.config.width/2;
+        let camY = this.cam.scrollY + this.game.config.height/2;
+        if(Math.random() < 0.5){
+            ex = (Math.random() < 0.5 ? 1 : -1)*(halfW) + camX;
+            ey = randFloat(-halfH,halfH) + camY;
+        }
+        else{
+            ex = randFloat(-halfW,halfW) + camX;
+            ey = (Math.random() < 0.5 ? 1 : -1)*(halfH) + camY;
+        }
         let speed = this.player.maxSpeed/5;
-        let ang = Math.random()*Math.PI*2; 
-        let dis = Math.hypot(this.game.config.width/2+rad/2,this.game.config.height/2+rad/2);
         let e = this.enemys.get(
-            dis * Math.cos(ang) + this.player.x,
-            dis * Math.sin(ang) + this.player.y,
+            ex,
+            ey,
         );
         if(e){
-            e.spawn(speed, rad, color)
+            e.spawn(speed, color)
         }
     }
 

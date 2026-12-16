@@ -1,8 +1,10 @@
-import { GameObjects } from 'phaser';
+import { GameObjects, Physics } from 'phaser';
 
-export default class Enemy extends GameObjects.Arc {
+// GameObjects.Arc
+export default class Enemy extends Physics.Arcade.Sprite {
     constructor(scene, x, y) {
-        super(scene, x, y, 1, 0, 360, false, 0xff0000);
+        // super(scene, x, y, 1, 0, 360, false, 0xff0000);
+        super(scene, x, y, "speedy-enemy");
         this.scene = scene;
 
         // this.cir = this.add.circle(this.x,this.y,200,)
@@ -12,16 +14,25 @@ export default class Enemy extends GameObjects.Arc {
         // this.body.setCircle(radius);
 
         // this.speed = 50;
-        this.speed = scene.player.maxSpeed/5;
-        this.maxHealth = 50;
-        this.health = 50;
+        this.speed = 0;
+        // this.speedIncrease = scene.player.maxSpeed/3;
+        this.minSpeed = scene.player.maxSpeed/4;
+        this.maxSpeed = scene.player.maxSpeed*3;
+        this.minSize = 10;
+        this.maxSize = 200;
+        this.maxHealth = 100;
+        this.health = this.maxHealth;
         this.attackDamage = 100;
         this.points = 5;
+
+        // this.setDisplaySize(this.health);
+        // this.body.setCircle(this.health);
+        // this.setScale(2)
 
         
     }
 
-    spawn(speed, radius, color){
+    spawn(speed, color){
         //  enable
         this.body.enable = true;
         this.setActive(true)
@@ -31,21 +42,29 @@ export default class Enemy extends GameObjects.Arc {
         this.speed = speed;
         this.health = this.maxHealth;
 
-        //  Reset Size
-        this.setRadius(radius);
-        this.setFillStyle(color);
-        //  Redraw Circle (reCenter Circle)
-        this.body.setCircle(radius);
+        // //  Reset Size
+        // this.setRadius(this.health);
+        // this.setFillStyle(color);
+        // //  Redraw Circle (ReCenter Circle)
+        // this.body.setCircle(this.health);
+
+        this.body.setCircle(this.width/2)
+        this.updateSizeAndSpeedFromHealth()
+
     }
 
     damage(damage, player){
         // this.radius -= 10;
         this.health -= damage;
-        this.setRadius(this.health);
-        this.body.setCircle(this.radius)
-        this.speed += 60;
 
-        if(this.health <= 0){
+        // this.setRadius(this.health);
+        // this.body.setCircle(this.radius)
+
+        this.updateSizeAndSpeedFromHealth()
+
+        // this.speed += this.speedIncrease;
+
+        if(this.health <= 0 || this.radius <= 0){
             // this.disableBody(true,true)
             this.body.enable = false; // Turn off physics
             this.setActive(false);    // Mark as dead for .get() to recycle
@@ -71,6 +90,15 @@ export default class Enemy extends GameObjects.Arc {
         return len > 0
             ? { x: (x / len) * accel, y: (y / len) * accel }
             : { x: 0, y: 0 };
+    }
+
+    updateSizeAndSpeedFromHealth(){
+        const ratio = this.health / this.maxHealth;
+        const size = this.minSize + (this.maxSize - this.minSize) * ratio;
+        this.speed = this.minSpeed + (this.maxSpeed - this.minSpeed) * (1-ratio);
+
+        this.setDisplaySize(size,size)
+        // this.body.setCircle(size/2)
     }
 
     // destroy(fromScene) {

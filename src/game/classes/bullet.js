@@ -77,7 +77,7 @@ export default class Bullet extends Physics.Arcade.Sprite {
         this.setVisible(true)
 
         this.damage = damage;
-        this.lifespan = 2000;
+        this.lifespan = 1500;
 
         this.setScale(scale);
         let bodyScale = .65;
