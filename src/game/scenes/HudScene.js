@@ -5,14 +5,16 @@ export default class HudScene extends Scene {
     constructor() {
         super('HudScene');
     }
-
+    
     preload(){
         this.load.image("bullet-icon", "assets/hud/bullet.png")
         this.load.image("empty-bullet-icon", "assets/hud/emptyBullet.png")
     }
-
+    
     create() {
 
+        this.gameScene = this.scene.get('Game').scene;
+        
         const screenWidth = this.scale.width;
         const screenHeight = this.scale.height;
 
@@ -91,6 +93,44 @@ export default class HudScene extends Scene {
         this.reloadRect.setStrokeStyle(bullets.scale,0x000000)
         this.reloadRect.setVisible(false);
 
+        //  Restart Button
+        const resetBtnInfo = {
+            borderRadius : 30,
+            x : screenWidth/2,
+            y : screenHeight/2 + 200,
+            paddingX : 30,
+            paddingY : 15,
+            visible : false,     //  True For Debug Only
+        }
+        //  Reset Text
+        this.resetText = this.add.text(resetBtnInfo.x, resetBtnInfo.y, 'Restart', {
+            fontFamily: 'Arial Black',
+            fontSize: 52,
+            color: '#fff',
+            // backgroundColor: '#ff9100',
+            padding: { x: resetBtnInfo.paddingX, y: resetBtnInfo.paddingY },
+            strokeThickness: 6,
+            stroke: "#000"
+        }).setOrigin(0.5).setDepth(2).setVisible(resetBtnInfo.visible);
+        //  Reset Rectangle
+        this.resetRect = this.add.rectangle(
+            resetBtnInfo.x,
+            resetBtnInfo.y,
+            this.resetText.displayWidth,
+            this.resetText.displayHeight,
+            0xff9100
+        ).setRounded(resetBtnInfo.borderRadius)
+        .setDepth(0)
+        .setStrokeStyle(4, 0x000000)
+        .setVisible(resetBtnInfo.visible)
+        .setInteractive({ useHandCursor: true });
+        //  Reset Funtion
+        this.resetRect.once('pointerdown', () => {
+            console.log(this.gameScene)
+            this.gameScene.restart()
+            // this.scene.restart();
+        });
+
 
         
 
@@ -147,6 +187,10 @@ export default class HudScene extends Scene {
                 this.reloadTween = null;
             }
         };
+        const onDeath = () => {
+            this.resetRect.setVisible(true);
+            this.resetText.setVisible(true);
+        }
 
         const gameScene = this.scene.get('Game');
 
@@ -155,6 +199,7 @@ export default class HudScene extends Scene {
         gameScene.events.on('update-bullets', onBulletUpdate);
         gameScene.events.on('start-reloading', onReloadStart);
         gameScene.events.on('end-reloading', onReloadEnd);
+        gameScene.events.on('player-dead', onDeath);
         
         this.events.once('shutdown', () => {
             gameScene.events.off('update-health', onHealthUpdate);
@@ -162,6 +207,7 @@ export default class HudScene extends Scene {
             gameScene.events.off('update-bullets', onBulletUpdate);
             gameScene.events.off('start-reloading', onReloadStart);
             gameScene.events.off('end-reloading', onReloadEnd);
+            gameScene.events.off('player-dead', onDeath);
         });
     }
 }

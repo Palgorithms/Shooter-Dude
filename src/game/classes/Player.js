@@ -236,6 +236,7 @@ export default class Player extends Physics.Arcade.Sprite {
         this.setTexture("dead-player")
         this.gun.setVisible(false)
         this.isDead = true;
+        this.scene.events.emit("player-dead")
     }
 
     updateScore(earnedPoints){
