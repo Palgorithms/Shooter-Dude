@@ -53,6 +53,7 @@ export default class Bullet extends Physics.Arcade.Sprite {
         this.scene = scene;
 
         this.damage = 10;
+        this.setDepth(1000)
 
         // this.damage = damage;
         // this.lifespan = 2000;

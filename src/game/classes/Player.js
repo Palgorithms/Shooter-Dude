@@ -38,7 +38,7 @@ export default class Player extends Physics.Arcade.Sprite {
         this.gun = scene.add.image(x, y, 'gun')
             .setScale(this.scaleX)
             .setOrigin(0.3, 0.5);
-        this.gun.setDepth(1000)
+        this.gun.setDepth(999)
         this.gun.offset = offset;
         this.gun.damage = 20;
         this.gun.bulletSpeed = this.maxSpeed * 2.5; //   1.7
@@ -61,7 +61,7 @@ export default class Player extends Physics.Arcade.Sprite {
             });
         }
         this.play('walk');
-        this.setDepth(999)
+        this.setDepth(998)
 
         //  Pulse
         this.alphaPulser = this.scene.tweens.add({
@@ -237,6 +237,13 @@ export default class Player extends Physics.Arcade.Sprite {
         this.gun.setVisible(false)
         this.isDead = true;
         this.scene.events.emit("player-dead")
+
+        this.scene.tweens.add({
+            targets : this.scene.cam,
+            zoom : .7,
+            duration : 1000,
+            // onUpdate : () => { this.scene.bg.setSize(this.scene.width/this.scene.cam.zoom,this.scene.height/this.scene.cam.zoom) }
+        })
     }
 
     updateScore(earnedPoints){

@@ -45,19 +45,35 @@ export class Game extends Scene {
         this.mouse = this.input.activePointer;
 
         // Background
+
+        //  Fixed To Camera (Needs Update TilePositionX/Y in update function)
+        // this.bg = this.add.tileSprite(
+        //     0,
+        //     0,
+        //     this.scale.width,
+        //     this.scale.height,
+        //     'grid'
+        // )
+        // .setOrigin(0, 0)
+        // .setScrollFactor(0);  // stays fixed on screen
+
+        //  Fixed To World
+        this.worldSize = 4000;
         this.bg = this.add.tileSprite(
-            0, 0,
-            this.scale.width, this.scale.height,
+            0,
+            0,
+            this.worldSize,
+            this.worldSize,
             'grid'
         )
-        .setOrigin(0, 0)
-        .setScrollFactor(0);  // stays fixed on screen
+        .setOrigin(.5, .5)
+        .setScrollFactor(1); //  Default
 
         // Player
         this.player = new Player(
             this,
-            this.game.config.width / 2,
-            this.game.config.height / 2
+            0,  //  this.game.config.width / 2 
+            0   //  this.game.config.height / 2
         );
 
         //  Bullets
@@ -75,7 +91,7 @@ export class Game extends Scene {
 
         //  Enemys Spawner
         this.enemySpawner = this.time.addEvent({
-            delay : 3000,  //  2000
+            delay : 3000,  //  5000
             callback : this.spawnEnemy,
             callbackScope : this,
             loop : true
@@ -97,10 +113,14 @@ export class Game extends Scene {
         //     enemy.update(this.player.x,this.player.y)
         // })
 
-        this.bg.tilePositionX = this.cam.scrollX;
-        this.bg.tilePositionY = this.cam.scrollY;
+        // this.updateTilePosition()
 
         this.handleOverlaps()
+    }
+    
+    updateTilePosition(){
+        this.bg.tilePositionX = this.cam.scrollX;
+        this.bg.tilePositionY = this.cam.scrollY;
     }
 
     spawnEnemy(rad=this.player.scaleX*50,color=0xff0000){
@@ -127,18 +147,44 @@ export class Game extends Scene {
         //     dis * Math.sin(ang) + this.player.y,
         // );
 
+
+        // let ex,ey;
+        // let halfW = this.game.config.width/2+rad;
+        // let halfH = this.game.config.height/2+rad;
+        // let camX = this.cam.scrollX + this.game.config.width/2;
+        // let camY = this.cam.scrollY + this.game.config.height/2;
+        // if(Math.random() < 0.5){
+        //     ex = (Math.random() < 0.5 ? 1 : -1)*(halfW) + camX;
+        //     ey = randFloat(-halfH,halfH) + camY;
+        // }
+        // else{
+        //     ex = randFloat(-halfW,halfW) + camX;
+        //     ey = (Math.random() < 0.5 ? 1 : -1)*(halfH) + camY;
+        // }
+        // let speed = this.player.maxSpeed/5;
+        // let e = this.enemys.get(
+        //     ex,
+        //     ey,
+        // );
+        // if(e){
+        //     e.spawn(speed, color)
+        // }
+
+
         let ex,ey;
-        let halfW = this.game.config.width/2+rad;
-        let halfH = this.game.config.height/2+rad;
-        let camX = this.cam.scrollX + this.game.config.width/2;
-        let camY = this.cam.scrollY + this.game.config.height/2;
+        // let halfW = this.game.config.width/2+rad;
+        // let halfH = this.game.config.height/2+rad;
+        let halfW = (this.game.config.width/2)/this.cam.zoom+rad;   //  Camera Zoom Based
+        let halfH = (this.game.config.height/2)/this.cam.zoom+rad;  //  Camera Zoom Based
+        let PX = this.player.x;
+        let PY = this.player.y;
         if(Math.random() < 0.5){
-            ex = (Math.random() < 0.5 ? 1 : -1)*(halfW) + camX;
-            ey = randFloat(-halfH,halfH) + camY;
+            ex = (Math.random() < 0.5 ? 1 : -1)*(halfW) + PX;
+            ey = randFloat(-halfH,halfH) + PY;
         }
         else{
-            ex = randFloat(-halfW,halfW) + camX;
-            ey = (Math.random() < 0.5 ? 1 : -1)*(halfH) + camY;
+            ex = randFloat(-halfW,halfW) + PX;
+            ey = (Math.random() < 0.5 ? 1 : -1)*(halfH) + PY;
         }
         let speed = this.player.maxSpeed/5;
         let e = this.enemys.get(

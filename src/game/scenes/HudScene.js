@@ -188,8 +188,26 @@ export default class HudScene extends Scene {
             }
         };
         const onDeath = () => {
-            this.resetRect.setVisible(true);
-            this.resetText.setVisible(true);
+            this.resetRect.disableInteractive()
+            this.resetRect.setAlpha(0).setVisible(true);
+            this.resetText.setAlpha(0).setVisible(true);
+            
+            // this.tweens.add({
+            //     targets : this.gameScene.cam
+            // })
+
+            this.time.delayedCall(1000,()=>{
+                this.tweens.add({
+                    targets : [this.resetRect,this.resetText],
+                    alpha : 1,
+                    duration : 500,
+                    ease : "Power2",
+                    onComplete : ()=>{
+                        this.resetRect.setInteractive({useHandCursor : true})
+                    }
+                })
+            })
+
         }
 
         const gameScene = this.scene.get('Game');
