@@ -81,8 +81,21 @@ export default class Enemy extends Physics.Arcade.Sprite {
     }
 
     handleMovement(px,py) {
-        let ns = this.normalize(px-this.x,py-this.y);
-        this.body.setVelocity(ns.x*this.speed,ns.y*this.speed)
+        // let ns = this.normalize(px-this.x,py-this.y);
+        // this.body.setVelocity(ns.x*this.speed,ns.y*this.speed)
+
+        const dx = px - this.x;
+        const dy = py - this.y;
+        const dist = Math.hypot(dx, dy);
+
+        if(dist > 10) {
+            // far enough — move toward the player
+            this.body.setVelocity((dx / dist) * this.speed, (dy / dist) * this.speed);
+        }
+        else{
+            // within one step — stop to avoid overshoot/jiggle
+            this.body.setVelocity(0, 0);
+        }
     }
 
     normalize(x, y, accel = 1) {

@@ -7,7 +7,7 @@ export default class Player extends Physics.Arcade.Sprite {
         scene.add.existing(this).setScale(1);
         scene.physics.add.existing(this);
 
-        this.setScale(2)
+        this.setScale(2.25)
 
         //  Movement
         this.accel = 3000;
@@ -42,7 +42,7 @@ export default class Player extends Physics.Arcade.Sprite {
         this.gun.offset = offset;
         this.gun.damage = 20;
         this.gun.bulletSpeed = this.maxSpeed * 2.5; //   1.7
-        this.gun.bulletScale = this.scaleX * .7;    //  1
+        this.gun.bulletScale = this.scaleX * .6;    //  1
         //  Bullet Handling
         this.gun.rounds = 6;
         this.gun.bullets = 6;
@@ -211,7 +211,7 @@ export default class Player extends Physics.Arcade.Sprite {
         this.invincible = true;
         //  Shake Camera
         this.scene.cam.shake(100, .015);     
-        this.scene.cam.flash(70, 255, 0, 0);
+        this.scene.cam.flash(50, 255, 0, 0);
 
         if(this.health > 0){
 
@@ -240,7 +240,8 @@ export default class Player extends Physics.Arcade.Sprite {
 
         this.scene.tweens.add({
             targets : this.scene.cam,
-            zoom : .7,
+            zoom : .8,
+            ease : "Power2.easeInOut",
             duration : 1000,
             // onUpdate : () => { this.scene.bg.setSize(this.scene.width/this.scene.cam.zoom,this.scene.height/this.scene.cam.zoom) }
         })

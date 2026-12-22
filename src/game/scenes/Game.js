@@ -13,14 +13,15 @@ export class Game extends Scene {
     preload() {
         // this.load.image('player', 'assets/player/soldierCut.png');
         this.load.image('grid', 'assets/tileLines.png');
-        this.load.image('gun', 'assets/player/gun.png');
+        this.load.image('gun', 'assets/player/gun-with-border.png');
+        this.load.image('pointer', 'assets/player/pointer.png');
         this.load.image('bullet', 'assets/player/bullet.png');
         this.load.image('speedy-enemy', 'assets/enemies/speedy.png');
-        this.load.spritesheet('player-walk', 'assets/player/walk.png', {
+        this.load.spritesheet('player-walk', 'assets/player/player-walk.png', {
             frameWidth: 28,
             frameHeight: 45
         });
-        this.load.image("dead-player", "assets/player/dead.png")
+        this.load.image("dead-player", "assets/player/player-dead.png")
     }
 
     toggleWindowMode(){
@@ -43,6 +44,12 @@ export class Game extends Scene {
         // Mouse
         this.input.mouse.disableContextMenu();
         this.mouse = this.input.activePointer;
+
+        //  Pointer
+        // this.add.sprite(this.mouse.x,this.mouse.y,"pointer")
+        this.input.setDefaultCursor('url(/assets/player/pointer.cur), pointer');
+        // this.input.manager.canvas.style.cursor = 'url(/assets/player/pointer.cur), pointer';
+        // this.input.resetCursor();
 
         // Background
 
@@ -97,7 +104,6 @@ export class Game extends Scene {
             loop : true
         })
         this.spawnEnemy()
-
 
         // Camera follow
         this.cam.startFollow(this.player, true, 0.2, 0.2);
